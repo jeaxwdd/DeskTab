@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📱 RemoteTab
+# 📱 DeskTab
 ### Turn Your Windows PC Screen into a High-Performance Mobile Tablet
 
 Control your PC desktop directly from any smartphone or tablet browser with ultra-low latency, smooth 60 FPS streaming, and native touch controls — powered by free, zero-config Cloudflare Quick Tunnels.
@@ -9,7 +9,7 @@ Control your PC desktop directly from any smartphone or tablet browser with ultr
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![Network](https://img.shields.io/badge/Network-Cloudflare%20Quick%20Tunnels-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
 [![WebSockets](https://img.shields.io/badge/WebSocket-Binary%20Protocol-010101?style=for-the-badge&logo=socketdotio&logoColor=white)](https://websockets.spec.whatwg.org/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](https://github.com/jeaxwdd/DeskTab/blob/main/LICENSE)
 
 [Features](#-features) •
 [Quick Start](#-quick-start--installation) •
@@ -25,9 +25,9 @@ Control your PC desktop directly from any smartphone or tablet browser with ultr
 
 ## 📌 Overview
 
-**RemoteTab** turns your smartphone, iPad, or Android tablet into a secondary graphics tablet and full PC remote controller. **No client app installation required** — it runs seamlessly inside Safari, Chrome, Edge, or Firefox.
+**DeskTab** turns your smartphone, iPad, or Android tablet into a secondary graphics tablet and full PC remote controller. **No client app installation required** — it runs seamlessly inside Safari, Chrome, Edge, or Firefox.
 
-Unlike traditional remote desktop tools that require static IPs, complex port forwarding, or account subscriptions, RemoteTab leverages **Cloudflare Quick Tunnels** to automatically establish a private, high-speed, TLS-encrypted connection with an instant terminal QR code.
+Unlike traditional remote desktop tools that require static IPs, complex port forwarding, or account subscriptions, DeskTab leverages **Cloudflare Quick Tunnels** to automatically establish a private, high-speed, TLS-encrypted connection with an instant terminal QR code.
 
 ---
 
@@ -44,13 +44,13 @@ Unlike traditional remote desktop tools that require static IPs, complex port fo
 | 🖥️ **Multi-Monitor Switching** | Hot-switch between connected monitors on the fly or mirror all displays in combined panoramic mode. |
 | 🔒 **PIN & Token Authentication** | Protect access with a 4-digit PIN. Scanning the terminal QR code securely logs your mobile browser in automatically. |
 | 🔋 **Keep-Awake Integration** | Windows execution state management prevents PC sleep or display lockouts while active streaming sessions are running. |
-| 📱 **Mobile PWA Ready** | Add RemoteTab to your phone's Home Screen for a distraction-free, fullscreen app experience. |
+| 📱 **Mobile PWA Ready** | Add DeskTab to your phone's Home Screen for a distraction-free, fullscreen app experience. |
 
 ---
 
 ## 🔍 Touch & Zoom Controls
 
-RemoteTab is designed from the ground up for natural mobile gestures alongside full desktop mouse compatibility:
+DeskTab is designed from the ground up for natural mobile gestures alongside full desktop mouse compatibility:
 
 ```text
 📱 MOBILE TOUCH GESTURES:
@@ -82,7 +82,7 @@ RemoteTab is designed from the ground up for natural mobile gestures alongside f
 Clone this repository or extract the ZIP release to a permanent directory:
 ```bash
 git clone https://github.com/jeaxwdd/DeskTab.git
-cd RemoteTab
+cd DeskTab
 ```
 
 ### 2️⃣ One-Click Setup (`setup.bat`)
@@ -91,10 +91,10 @@ Double-click **`setup.bat`** in the project root:
 - Creates an isolated Python virtual environment (`.venv`).
 - Installs SIMD requirements (`aiohttp`, `mss`, `opencv`, `Pillow`, `qrcode`, `numpy`).
 - Verifies screen capturer hardware support.
-- Generates a custom-icon **"RemoteTab"** shortcut directly on your Windows Desktop.
+- Generates a custom-icon **"DeskTab"** shortcut directly on your Windows Desktop.
 
 ### 3️⃣ Launch & Connect
-1. Double-click the **RemoteTab** shortcut on your Desktop (or run `start.bat`).
+1. Double-click the **DeskTab** shortcut on your Desktop (or run `start.bat`).
 2. A unique Cloudflare Tunnel link and **ASCII QR Code** will appear in the command window.
 3. Scan the QR code using your phone's camera app.
 4. Your PC screen will instantly appear on your mobile device!
@@ -196,7 +196,7 @@ You have 3 options:
 ## 📂 Directory Structure
 
 ```text
-RemotePc/
+DeskTab/
 ├── 🚀 setup.bat                # Automated installer and dependency manager
 ├── 📜 START_HERE.txt           # Quick-reference documentation
 ├── ⚙️ config.json              # Host streaming preferences and port settings
@@ -246,10 +246,10 @@ Contributions are welcome! If you would like to report bugs, suggest features, o
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](https://github.com/jeaxwdd/DeskTab/blob/main/LICENSE).
 
 <div align="center">
 
-**Developed with ❤️ by [jeaxwd](https://github.com/jeaxwdd)**
+**Developed with ❤️ by [jeaxwdd](https://github.com/jeaxwdd)**
 
 </div>

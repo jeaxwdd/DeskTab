@@ -81,7 +81,7 @@ RemoteTab is designed from the ground up for natural mobile gestures alongside f
 ### 1️⃣ Clone or Download
 Clone this repository or extract the ZIP release to a permanent directory:
 ```bash
-git clone https://github.com/your-username/RemoteTab.git
+git clone https://github.com/jeaxwdd/DeskTab.git
 cd RemoteTab
 ```
 

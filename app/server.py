@@ -101,7 +101,7 @@ class DeskTabServer:
 
     @property
     def cloudflare_url(self):
-        return self.tunnel.url if self.tunnel.state == "ready" else None
+        return self.tunnel.url  # set as soon as Cloudflare assigns it, before it is reachable
 
     def sign_in_link(self, url):
         return f"{url}?token={self.admin_token}"

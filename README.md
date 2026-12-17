@@ -52,7 +52,7 @@ You need Windows 10 or 11 (64-bit) on the PC, and a modern browser on the other 
 1. Download **DeskTab-Setup.exe** from the [latest release](https://github.com/jeaxwdd/DeskTab/releases/latest) and run it. It needs no administrator rights, and it adds DeskTab to your desktop and Start menu.
 2. Open DeskTab and scan the QR code with your phone camera:
    - **Same Wi-Fi** has the lowest latency. Allow DeskTab on private networks if Windows Firewall asks.
-   - **From anywhere** uses a Cloudflare link. The QR code appears once the link works, which can take several minutes.
+   - **From anywhere** uses a Cloudflare link. A new link can take a few minutes to open; the window tells you when it is ready.
 
 The installer is not code-signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway**, or run DeskTab from source.
 
@@ -128,7 +128,7 @@ DeskTab creates `config.json` on first start, next to `server.py` or `DeskTab.ex
 
 ## Troubleshooting
 
-- **The internet link stays on "Waiting for Cloudflare":** Cloudflare sometimes publishes new links late ([cloudflared #1835](https://github.com/cloudflare/cloudflared/issues/1835)). DeskTab shows the link only when it works. After about ten minutes, choose **Get a new address**.
+- **The internet link says the page is not found:** Cloudflare sometimes opens new links late ([cloudflared #1835](https://github.com/cloudflare/cloudflared/issues/1835)). The window shows a notice until the link works. After about ten minutes, turn internet access off and on to get a new one.
 - **The tunnel does not start:** check that your antivirus or firewall allows `cloudflared.exe`. The local address works without it.
 - **The phone cannot open the local address:** put both devices on the same network and allow DeskTab through Windows Firewall.
 - **The picture freezes on a UAC prompt or the lock screen:** Windows does not let normal apps capture those screens.

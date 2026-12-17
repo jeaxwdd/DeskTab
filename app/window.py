@@ -33,15 +33,13 @@ TEXTS = {
         "turn_off": "Turn off internet access",
         "turn_on": "Turn on internet access",
         "retry": "Try again",
-        "new": "Get a new address",
         "off_t": "Internet access is off",
         "off_b": "Only devices on your Wi-Fi can connect.",
         "downloading_t": "Downloading Cloudflare Tunnel",
         "downloading_b": "{}% done. This happens only once.",
         "starting_t": "Connecting to Cloudflare",
         "starting_b": "This takes a few seconds.",
-        "publishing_t": "Waiting for Cloudflare to open your link",
-        "publishing_b": "This can take several minutes. The QR code appears here when the link works. Same Wi-Fi works now.",
+        "opening": "Cloudflare is still opening this link. If the page is not found, try again in a few minutes.",
         "download_t": "Cloudflare Tunnel could not be downloaded",
         "download_b": "Check your internet connection, then try again.",
         "cloudflare_t": "Cloudflare did not give us a link",
@@ -69,15 +67,13 @@ TEXTS = {
         "turn_off": "İnternet erişimini kapat",
         "turn_on": "İnternet erişimini aç",
         "retry": "Tekrar dene",
-        "new": "Yeni adres al",
         "off_t": "İnternet erişimi kapalı",
         "off_b": "Yalnızca Wi-Fi ağındaki cihazlar bağlanabilir.",
         "downloading_t": "Cloudflare Tunnel indiriliyor",
         "downloading_b": "%{} tamamlandı. Bu yalnızca bir kez yapılır.",
         "starting_t": "Cloudflare'a bağlanılıyor",
         "starting_b": "Birkaç saniye sürer.",
-        "publishing_t": "Cloudflare'ın bağlantıyı açması bekleniyor",
-        "publishing_b": "Birkaç dakika sürebilir. Bağlantı çalışınca QR kod burada görünür. Aynı Wi-Fi şimdiden çalışıyor.",
+        "opening": "Cloudflare bu bağlantıyı hâlâ açıyor. Sayfa bulunamazsa birkaç dakika sonra tekrar dene.",
         "download_t": "Cloudflare Tunnel indirilemedi",
         "download_b": "İnternet bağlantını kontrol edip tekrar dene.",
         "cloudflare_t": "Cloudflare bağlantı vermedi",
@@ -140,7 +136,7 @@ class Window:
         left.pack(side="left", fill="y")
         left.pack_propagate(False)
         self.qr = tk.Canvas(left, bg=PAPER, width=px(330), height=px(330), highlightthickness=0)
-        self.scan = self.label(left, 12, INK, bold=True)
+        self.scan = self.label(left, 12, INK, bold=True, wrap=330)
         self.notice = tk.Frame(left, bg=PAPER)
         self.notice_title = self.label(self.notice, 16, INK, bold=True, wrap=310)
         self.notice_body = self.label(self.notice, 11, INK_SOFT, wrap=310)
@@ -280,16 +276,18 @@ class Window:
             widget.place_forget() if widget is not self.action else widget.pack_forget()
         if url:
             self.draw_qr(self.server.sign_in_link(url))
-            self.scan["text"] = t["scan"]
+            opening = self.tab == "net" and state == "publishing"
+            self.scan.configure(text=t["opening" if opening else "scan"], justify="center",
+                                font=("Segoe UI", 10) if opening else ("Segoe UI Semibold", 12))
             self.qr.place(relx=0.5, rely=0.46, anchor="center")
             self.scan.place(relx=0.5, rely=0.88, anchor="center")
         else:
             key = tunnel.error if state == "error" else state
-            if key == "ready":  # became ready after `url` was read; the next refresh draws it
-                key = "publishing"
+            if key in ("publishing", "ready"):  # got its address after `url` was read; redrawn next refresh
+                key = "starting"
             self.notice_title["text"] = t[key + "_t"]
             self.notice_body["text"] = t[key + "_b"].format(tunnel.progress)
-            action = {"error": "retry", "publishing": "new", "off": "turn_on"}.get(state)
+            action = {"error": "retry", "off": "turn_on"}.get(state)
             if action:
                 self.action["text"] = t[action]
                 self.action.pack(anchor="w")

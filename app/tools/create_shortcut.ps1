@@ -28,6 +28,7 @@ $shortcut = $ws.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = "$env:SystemRoot\System32\cmd.exe"
 $shortcut.Arguments = "/c `"`"$TargetBat`"`""
 $shortcut.WorkingDirectory = $WorkingDir
+$shortcut.WindowStyle = 7  # the launcher console stays minimised
 if (![string]::IsNullOrWhiteSpace($IconPath) -and (Test-Path -LiteralPath $IconPath)) {
     $shortcut.IconLocation = "$IconPath,0"
 }

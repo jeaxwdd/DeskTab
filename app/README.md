@@ -11,8 +11,8 @@
 Run `tools\build_exe.bat` once, then start `dist\DeskTab\DeskTab.exe`. Keep the whole `DeskTab` folder together; Python is not needed on the PC that runs it.
 `tools\build_exe.bat` dosyasını bir kez çalıştırın, sonra `dist\DeskTab\DeskTab.exe` dosyasını açın. `DeskTab` klasörünü bütün olarak taşıyın; çalıştığı bilgisayarda Python gerekmez.
 
-On the same Wi-Fi, use the first QR code (local address): it has the lowest latency.
-Aynı Wi-Fi'daysanız ilk QR kodu (yerel adres) kullanın: en düşük gecikme odur.
+On the same Wi-Fi, use the **Same Wi-Fi** tab: it has the lowest latency.
+Aynı Wi-Fi'daysanız **Aynı Wi-Fi** sekmesini kullanın: en düşük gecikme odur.
 
 ---
 
@@ -25,8 +25,8 @@ Aynı Wi-Fi'daysanız ilk QR kodu (yerel adres) kullanın: en düşük gecikme o
    - If setup reports an error, check your internet connection/free disk space and run `setup.bat` again to repair the environment.
 2. **Start the App:**
    - Double-click **`start.bat`** or the Desktop shortcut. Missing dependencies trigger setup repair.
-   - If the tunnel is unavailable, connect your phone and PC to the same Wi-Fi and use the local address printed in the terminal.
-   - Scan the QR code with your phone camera or paste the copied link.
+   - If the tunnel is unavailable, connect your phone and PC to the same Wi-Fi and use the **Same Wi-Fi** tab in the DeskTab window.
+   - Scan the QR code with your phone camera, or use **Copy sign-in link**.
    - Control your PC like a tablet!
 
 ### Türkçe 🇹🇷
@@ -36,8 +36,8 @@ Aynı Wi-Fi'daysanız ilk QR kodu (yerel adres) kullanın: en düşük gecikme o
    - Kurulum hata verirse internet/disk alanını kontrol edip aynı `setup.bat` dosyasını yeniden çalıştırın; mevcut ortamı onarır.
 2. **Uygulamayı Başlatma:**
    - **`start.bat`** dosyasına (veya masaüstündeki DeskTab kısayoluna) çift tıklayın. Kısayol eksik paketleri fark edip kurulumu onarır.
-   - İnternet/tünel kullanılamıyorsa bilgisayar ve telefon aynı Wi-Fi ağına bağlıyken terminaldeki yerel adresi kullanın. Cloudflare tüneli açıksa bağlantı adresi panoya kopyalanır.
-   - Telefon kameranızla QR kodu okutun veya panoya kopyalanan linke dokunun.
+   - İnternet/tünel kullanılamıyorsa bilgisayar ve telefon aynı Wi-Fi ağına bağlıyken DeskTab penceresindeki **Aynı Wi-Fi** sekmesini kullanın.
+   - Telefon kameranızla QR kodu okutun veya **Giriş bağlantısını kopyala** düğmesini kullanın.
    - Bilgisayarınız artık telefonunuzda tam dokunmatik bir tablet!
 
 ---
@@ -49,7 +49,7 @@ Aynı Wi-Fi'daysanız ilk QR kodu (yerel adres) kullanın: en düşük gecikme o
 - **Full HD up to 120 FPS:** GPU capture (DXGI) with GDI fallback. Quality and resolution drop automatically on a slow link and recover afterwards; still images are sent sharp. Actual FPS depends on the PC, monitor and network.
 - **Full screen:** Hides every bar; the tab on the right edge brings them back.
 - **Typing ("Yaz" / "Type"):** Use the phone keyboard, dictation, Turkish characters and emoji, sent at once or as you type.
-- **Free & Unlimited Cloudflare Tunnel:** Every run generates a fresh HTTPS tunnel URL (`*.trycloudflare.com`) and terminal QR code. No port forwarding, no signup needed.
+- **Free & Unlimited Cloudflare Tunnel:** Every run generates a fresh HTTPS tunnel URL (`*.trycloudflare.com`) and QR code in the DeskTab window. The link can take several minutes to open. No port forwarding, no signup needed.
 - **Bilingual (Türkçe 🇹🇷 & English 🇬🇧):** Switch between Turkish and English in one click.
 
 ---

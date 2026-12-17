@@ -4,8 +4,8 @@
 1. Double-click `setup.bat` (first time only)
    - It will automatically set up Python and create a desktop shortcut named "DeskTab".
 2. Double-click `start.bat` (or your desktop shortcut)
-   - A Cloudflare link and QR code will appear.
-   - Scan with your phone camera or open the link.
+   - The DeskTab window opens with a QR code.
+   - Scan it with your phone camera. Away from home, use the "From anywhere" tab.
    - Enjoy controlling your PC screen like a tablet!
 
 ---
@@ -14,6 +14,6 @@
 1. Sadece `setup.bat` dosyasına çift tıklayın (ilk kurulumda)
    - Python ve gerekli her şeyi otomatik kurar ve masaüstünüze "DeskTab" kısayolu ekler.
 2. `start.bat` dosyasına (veya masaüstündeki kısayola) çift tıklayın
-   - Ekranda Cloudflare bağlantınız ve QR kodunuz belirecektir.
-   - Telefon kameranızla QR kodu okutun ve bağlanın!
+   - DeskTab penceresi QR kodla açılır.
+   - Telefon kameranızla okutun. Evden uzaktaysanız "Her yerden" sekmesini kullanın.
    - Bilgisayarınızı doğrudan bir tablet gibi kullanmaya başlayın.

@@ -41,15 +41,15 @@ if "%LANG%"=="tr" echo [ADIM 1/5] Python Calisma Ortami Kontrol Ediliyor...
 if "%LANG%"=="en" echo [STEP 1/5] Checking Python Runtime Environment...
 echo ----------------------------------------------------
 
-:: 1. Python Check & Auto-Install
+:: 1. Python Check & Auto-Install (run it: "python" may only be the Microsoft Store stub)
 set "PYTHON_CMD="
 if exist "%LocalAppData%\Programs\Python\Python312\python.exe" set "PYTHON_CMD=%LocalAppData%\Programs\Python\Python312\python.exe"
 if not defined PYTHON_CMD (
-    where python >nul 2>&1
+    python -c "import sys; raise SystemExit(sys.version_info < (3, 10))" >nul 2>&1
     if not errorlevel 1 set "PYTHON_CMD=python"
 )
 if not defined PYTHON_CMD (
-    where py >nul 2>&1
+    py -3 -c "import sys; raise SystemExit(sys.version_info < (3, 10))" >nul 2>&1
     if not errorlevel 1 set "PYTHON_CMD=py -3"
 )
 
@@ -66,12 +66,12 @@ if not defined PYTHON_CMD (
     
     set "PATH=%LocalAppData%\Programs\Python\Python312;%LocalAppData%\Programs\Python\Python312\Scripts;%PATH%"
     set "PYTHON_CMD=%LocalAppData%\Programs\Python\Python312\python.exe"
-    if exist "%PYTHON_CMD%" goto :python_ready
+    if exist "!PYTHON_CMD!" goto :python_ready
     set "PYTHON_CMD="
-    where python >nul 2>&1
+    python -c "import sys; raise SystemExit(sys.version_info < (3, 10))" >nul 2>&1
     if not errorlevel 1 set "PYTHON_CMD=python"
     if not defined PYTHON_CMD (
-        where py >nul 2>&1
+        py -3 -c "import sys; raise SystemExit(sys.version_info < (3, 10))" >nul 2>&1
         if not errorlevel 1 set "PYTHON_CMD=py -3"
     )
     if not defined PYTHON_CMD (
@@ -250,5 +250,4 @@ if "%LANG%"=="tr" (
 
 echo.
 cd /d "%APP_DIR%"
-"%VENV_PY%" "%APP_DIR%server.py"
-if %errorlevel% neq 0 pause
+start "" "%APP_DIR%.venv\Scripts\pythonw.exe" "%APP_DIR%server.py"

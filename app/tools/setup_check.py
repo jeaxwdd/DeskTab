@@ -41,6 +41,7 @@ def run_checks(lang="tr"):
 
     # 3. Check imports
     modules = [
+        ("tkinter", "tkinter (Uygulama penceresi / App window)"),
         ("aiohttp", "aiohttp (Web sunucusu / Web server)"),
         ("websockets", "websockets (Canlı akış / Live stream)"),
         ("mss", "mss (Ekran yakalayıcı / Screen capture)"),

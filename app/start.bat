@@ -31,21 +31,12 @@ if errorlevel 1 (
     exit /b %errorlevel%
 )
 
-"%RUN_PY%" -c "import aiohttp, mss, PIL, qrcode, numpy, cv2; from importlib.metadata import version; version('dxcam')" >nul 2>&1
+"%RUN_PY%" -c "import tkinter, aiohttp, mss, PIL, qrcode, numpy, cv2; from importlib.metadata import version; version('dxcam')" >nul 2>&1
 if errorlevel 1 (
     echo [*] Eksik bilesenler tespit edildi, otomatik kurulum baslatiliyor...
     call "%PROJECT_DIR%..\setup.bat"
     exit /b %errorlevel%
 )
 
-:: Start from app directory, while the server resolves resources relative to itself.
-echo [*] Sunucu ve Cloudflare baslatiliyor... / Starting server...
-echo.
-"%RUN_PY%" "%PROJECT_DIR%server.py"
-
-if %errorlevel% neq 0 (
-    echo.
-    echo [!] Sunucu beklenmeyen bir sekilde kapandi.
-    echo [!] Server exited with an error. Lutfen setup.bat calistirip tekrar deneyin.
-    pause
-)
+:: pythonw has no console; DeskTab opens its own window. Errors go to desktab.log.
+start "" "%PROJECT_DIR%.venv\Scripts\pythonw.exe" "%PROJECT_DIR%server.py"

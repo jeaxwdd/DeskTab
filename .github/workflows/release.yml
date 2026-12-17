@@ -1,0 +1,30 @@
+# Pushing a tag such as v2.0.0 builds DeskTab-Setup.exe and publishes it as a release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build DeskTab.exe
+        shell: cmd
+        run: call app\tools\build_exe.bat --no-pause
+      - name: Build DeskTab-Setup.exe
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          if (-not (Test-Path app\dist\DeskTab\bin\cloudflared.exe)) { throw "cloudflared.exe is missing" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DAppVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" app\tools\installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME app\dist\DeskTab-Setup.exe --title "DeskTab $env:GITHUB_REF_NAME" --notes-file docs\release-notes.md

@@ -11,6 +11,8 @@ import time
 import socket
 import secrets
 import asyncio
+import threading
+import traceback
 from aiohttp import web
 
 # Add project root and core to sys.path
@@ -86,11 +88,34 @@ class DeskTabServer:
             print(f"[!] Invalid configured port {configured_port}; falling back to 8000.")
             configured_port = 8000
         self.port = find_free_port(configured_port)
-        self.tunnel_manager = TunnelManager(port=self.port, bin_dir=os.path.join(DATA_DIR, "bin"))
-        self.cloudflare_url = None
-        self.local_url = f"http://{get_local_ip()}:{self.port}"
+        self.tunnel = TunnelManager(self.port, os.path.join(DATA_DIR, "bin"), self._on_tunnel_ready)
         self.active_websockets = set()
+        self.clients = []
+        self.loop = None
+        self.fatal = None
         self.pin_failures = []
+
+    @property
+    def local_url(self):
+        return f"http://{get_local_ip()}:{self.port}"  # follows a network change
+
+    @property
+    def cloudflare_url(self):
+        return self.tunnel.url if self.tunnel.state == "ready" else None
+
+    def sign_in_link(self, url):
+        return f"{url}?token={self.admin_token}"
+
+    def connected_count(self):
+        return sum(c["authenticated"] for c in list(self.clients))
+
+    def set_internet_access(self, enabled):
+        self.config["enable_cloudflare"] = enabled
+        self.save_config()
+        self.tunnel.start() if enabled else self.tunnel.stop()
+
+    def _on_tunnel_ready(self):
+        asyncio.run_coroutine_threadsafe(self.broadcast(self.server_info()), self.loop)
 
     def load_config(self):
         default_config = {
@@ -237,6 +262,7 @@ class DeskTabServer:
 
         # Stream task running in background
         stream_task = asyncio.create_task(self._stream_loop(ws, client))
+        self.clients.append(client)
 
         try:
             async for msg in ws:
@@ -251,6 +277,7 @@ class DeskTabServer:
         finally:
             stream_task.cancel()
             self.active_websockets.discard(ws)
+            self.clients.remove(client)
             # A dropped connection must not leave a button or Ctrl held down.
             if client["authenticated"]:
                 input_ctrl.release_all()
@@ -428,32 +455,10 @@ class DeskTabServer:
                     print(f"[!] Stream: {e}")
                 await asyncio.sleep(0.2)
 
-    def say(self, en, tr):
-        """Console text in the configured language; English unless set to "tr"."""
-        print(tr if self.config.get("language") == "tr" else en)
-
-    def print_access(self, title, url):
-        print("\n" + "=" * 65)
-        self.say(*title)
-        print(f"  {url}")
-        print("=" * 65)
-        self.tunnel_manager.print_qr_code(f"{url}?token={self.admin_token}")
-
-    def print_banner(self):
-        print("\n  DeskTab - by jeaxwdd")
-        print(f"  PIN: {self.config['pin']}")
-        if str(self.config["pin"]) == "1234":
-            self.say(
-                "  [!] The PIN is still 1234. Change it in config.json.",
-                "  [!] PIN hala 1234. config.json icinden degistirin.",
-            )
-        self.print_access(
-            ("  SAME WI-FI (lowest latency)", "  AYNI WI-FI (en dusuk gecikme)"), self.local_url
-        )
-        self.say("  Runs while this window is open.", "  Bu pencere acik kaldigi surece calisir.")
-
     async def start(self):
-        """Initializes and runs the web server and Cloudflare tunnel."""
+        """Runs the web server and the tunnel until stop() is called."""
+        self.loop = asyncio.get_running_loop()
+        self.stopping = asyncio.Event()
         # Phones drop off Wi-Fi all the time; asyncio would print a traceback each time.
         asyncio.get_running_loop().set_exception_handler(
             lambda loop, ctx: None
@@ -482,72 +487,69 @@ class DeskTabServer:
         site = web.TCPSite(runner, "0.0.0.0", self.port)
         await site.start()
 
-        # The local address works immediately; the tunnel may take a while.
-        self.print_banner()
-
-        # Start Cloudflare Tunnel if enabled
         if self.config.get("enable_cloudflare", True):
-            try:
-                self.say("[*] Starting Cloudflare tunnel...", "[*] Cloudflare tüneli başlatılıyor...")
-                self.cloudflare_url = await asyncio.get_running_loop().run_in_executor(
-                    None, self.tunnel_manager.start_tunnel
-                )
-                # Auto-copy link to Windows clipboard
-                cf_url_with_token = f"{self.cloudflare_url}?token={self.admin_token}"
-                self.print_access(("  FROM ANYWHERE (Cloudflare)", "  HER YERDEN (Cloudflare)"), self.cloudflare_url)
-                if self.tunnel_manager.copy_to_clipboard(cf_url_with_token):
-                    self.say("  Link copied to clipboard.", "  Baglanti panoya kopyalandi.")
-                await self.broadcast(self.server_info())
-            except Exception as e:
-                print(f"[!] Cloudflare tunnel error: {e}")
-                self.say(f"[*] The local address still works: {self.local_url}", f"[*] Yerel adres calismaya devam ediyor: {self.local_url}")
-        else:
-            print("[*] Cloudflare tunnel disabled; local network only.")
-
-        # Keep server running until stopped
+            self.tunnel.start()
         try:
-            while True:
-                await asyncio.sleep(3600)
-        except (KeyboardInterrupt, asyncio.CancelledError):
-            pass
+            await self.stopping.wait()
         finally:
+            self.tunnel.stop()
             set_keep_awake(False)
             for ws in list(self.active_websockets):
                 try:
                     await ws.close(code=1001, message=b"Server shutting down")
                 except Exception:
                     pass
-            self.tunnel_manager.stop_tunnel()
             await runner.cleanup()
+
+    def run(self):
+        """Thread target; the window shows `fatal` if the server cannot start."""
+        try:
+            asyncio.run(self.start())
+        except Exception as e:
+            traceback.print_exc()
+            self.fatal = e
+
+    def stop(self):
+        if self.loop and not self.loop.is_closed():
+            self.loop.call_soon_threadsafe(self.stopping.set)
+
+
+def already_running():
+    """Brings the open DeskTab window forward instead of starting a second server."""
+    import ctypes
+    k32, user32 = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.windll.user32
+    k32.CreateMutexW(None, 0, "DeskTab-single-instance")  # held until the process ends
+    if ctypes.get_last_error() != 183:  # ERROR_ALREADY_EXISTS
+        return False
+    hwnd = user32.FindWindowW("TkTopLevel", "DeskTab")
+    if hwnd:
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        user32.SetForegroundWindow(hwnd)
+    return True
 
 
 def main():
-    server = DeskTabServer()
-
-    # Closing the console window kills Python without cleanup, which would leave
-    # cloudflared running and the tunnel open.
-    if sys.platform == "win32":
+    if already_running():
+        return
+    if not getattr(sys, "frozen", False):
+        # Otherwise the taskbar shows the icon of any other shortcut that uses pythonw.exe.
         import ctypes
-        handler_type = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_uint)
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("jeaxwdd.DeskTab")
+    if sys.stdout is None:  # no console: DeskTab.exe or pythonw
+        sys.stdout = sys.stderr = open(
+            os.path.join(DATA_DIR, "desktab.log"), "w", encoding="utf-8", buffering=1
+        )
 
-        def on_console_event(event):
-            if event >= 2:  # close, logoff, shutdown
-                server.tunnel_manager.stop_tunnel()
-            return 0
-
-        server._console_handler = handler_type(on_console_event)  # keep a reference
-        ctypes.windll.kernel32.SetConsoleCtrlHandler(server._console_handler, 1)
-
+    from window import Window
+    server = DeskTabServer()
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
     try:
-        asyncio.run(server.start())
-    except KeyboardInterrupt:
-        server.say("\n[*] Server stopped.", "\n[*] Sunucu durduruldu.")
-        sys.exit(0)
-    except Exception as e:
-        print(f"\n[-] DeskTab: {e}")
-        if getattr(sys, "frozen", False):
-            input("Press Enter to close")  # keep the message readable
-        sys.exit(1)
+        Window(server, os.path.join(BASE_DIR, "icon.ico")).root.mainloop()
+    finally:
+        server.stop()
+        thread.join(8)
+        server.tunnel.stop()
 
 
 if __name__ == "__main__":

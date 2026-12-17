@@ -6,9 +6,10 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+[![Download](https://img.shields.io/github/v/release/jeaxwdd/DeskTab?label=download)](https://github.com/jeaxwdd/DeskTab/releases/latest)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 
-[Quick start](#quick-start) · [Controls](#controls) · [Performance](#performance) · [Security](#security) · [Türkçe](#türkçe)
+[**Download**](https://github.com/jeaxwdd/DeskTab/releases/latest) · [Quick start](#quick-start) · [Controls](#controls) · [Performance](#performance) · [Security](#security) · [Türkçe](#türkçe)
 
 <img src="docs/hero.png" alt="DeskTab showing a Windows desktop on a tablet and a phone" width="900">
 
@@ -28,6 +29,10 @@ Start DeskTab on your PC, scan the QR code, and your desktop opens in the phone'
 
 ## Screenshots
 
+**On your PC.** One window with the QR code, the address, the PIN and the number of connected devices.
+
+<img src="docs/window.png" alt="DeskTab window on the PC with QR code, address and PIN" width="720">
+
 | Phone | PC keys | Shortcuts |
 | :---: | :---: | :---: |
 | <img src="docs/phone.png" alt="Phone layout with on-screen mouse" width="250"> | <img src="docs/phone-keys.png" alt="PC key panel" width="250"> | <img src="docs/phone-shortcuts.png" alt="Shortcuts sheet" width="250"> |
@@ -44,20 +49,29 @@ Start DeskTab on your PC, scan the QR code, and your desktop opens in the phone'
 
 You need Windows 10 or 11 (64-bit) on the PC, and a modern browser on the other device.
 
+1. Download **DeskTab-Setup.exe** from the [latest release](https://github.com/jeaxwdd/DeskTab/releases/latest) and run it. It needs no administrator rights, and it adds DeskTab to your desktop and Start menu.
+2. Open DeskTab and scan the QR code with your phone camera:
+   - **Same Wi-Fi** has the lowest latency. Allow DeskTab on private networks if Windows Firewall asks.
+   - **From anywhere** uses a Cloudflare link. The QR code appears once the link works, which can take several minutes.
+
+The installer is not code-signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway**, or run DeskTab from source.
+
+You can also open the address by hand and enter the PIN shown in the window.
+
+### Run from source
+
 1. Download the project with **Code → Download ZIP** and extract it, or clone it:
    ```bash
    git clone https://github.com/jeaxwdd/DeskTab.git
    ```
 2. Run `setup.bat`. It installs Python if needed, the required packages, and a desktop shortcut.
-3. Open DeskTab from the shortcut and scan a QR code:
-   - **Same Wi-Fi:** use the first code. It has the lowest latency.
-   - **Anywhere else:** use the Cloudflare code that appears a few seconds later.
-
-You can also open the address by hand and enter the PIN shown in the DeskTab window.
+3. Open DeskTab from the shortcut.
 
 ### Build DeskTab.exe
 
 After setup, run `app\tools\build_exe.bat`, then open `app\dist\DeskTab\DeskTab.exe`. Keep the whole `DeskTab` folder together. The PC that runs it does not need Python.
+
+`app\tools\installer.iss` turns that folder into `DeskTab-Setup.exe` with [Inno Setup](https://jrsoftware.org/isinfo.php). Pushing a `v*` tag does both on GitHub Actions and publishes a release.
 
 ## Controls
 
@@ -98,9 +112,9 @@ DeskTab creates `config.json` on first start, next to `server.py` or `DeskTab.ex
 | `default_quality` | `35` | JPEG quality during motion, 20–95 |
 | `default_fps` | `60` | 10–120 |
 | `default_scale` | `1.0` | Resolution, 0.4–1.0 |
-| `language` | `"en"` | Console language, `"en"` or `"tr"`; the web page has its own setting |
+| `language` | `"en"` | Language of the DeskTab window, `"en"` or `"tr"`; the web page has its own setting |
 | `keep_awake` | `true` | Keeps the PC from sleeping |
-| `enable_cloudflare` | `true` | `false` limits DeskTab to your local network |
+| `enable_cloudflare` | `true` | `false` limits DeskTab to your local network; the window has a button for it |
 
 ## Security
 
@@ -114,9 +128,11 @@ DeskTab creates `config.json` on first start, next to `server.py` or `DeskTab.ex
 
 ## Troubleshooting
 
+- **The internet link stays on "Waiting for Cloudflare":** Cloudflare sometimes publishes new links late ([cloudflared #1835](https://github.com/cloudflare/cloudflared/issues/1835)). DeskTab shows the link only when it works. After about ten minutes, choose **Get a new address**.
 - **The tunnel does not start:** check that your antivirus or firewall allows `cloudflared.exe`. The local address works without it.
 - **The phone cannot open the local address:** put both devices on the same network and allow DeskTab through Windows Firewall.
 - **The picture freezes on a UAC prompt or the lock screen:** Windows does not let normal apps capture those screens.
+- **DeskTab does not behave as expected:** errors are written to `desktab.log`, next to `DeskTab.exe` or `server.py`.
 - **Paste does nothing on the local address:** browsers only allow clipboard access over HTTPS. Use the tunnel link, or paste into the text field by hand.
 
 ## Project layout
@@ -125,11 +141,13 @@ DeskTab creates `config.json` on first start, next to `server.py` or `DeskTab.ex
 setup.bat                      Installer
 app/
   server.py                    Web server, sign-in, stream loop
+  window.py                    DeskTab window
   start.bat                    Starts DeskTab from source
   core/screen_capturer.py      Capture, encoding, flow control
   core/input_controller.py     Mouse and keyboard (Win32)
-  core/tunnel_manager.py       Cloudflare tunnel and QR codes
+  core/tunnel_manager.py       Cloudflare tunnel
   tools/build_exe.bat          Builds DeskTab.exe
+  tools/installer.iss          Builds DeskTab-Setup.exe
   tools/test_stream.py         Self-check
   web/                         Web app: plain HTML, CSS and JavaScript
 ```
@@ -146,13 +164,14 @@ Issues and pull requests are welcome. Before you open a pull request, run the se
 
 DeskTab, Windows bilgisayarını telefon, tablet veya başka bir bilgisayarın tarayıcısından kullanmanı sağlar. Karşı cihaza bir şey kurman gerekmez.
 
-1. Projeyi **Code → Download ZIP** ile indirip klasöre çıkar.
-2. `setup.bat` dosyasını çalıştır. Gerekenleri kurar ve masaüstüne kısayol ekler.
-3. DeskTab'ı aç ve QR kodu okut. Aynı Wi-Fi'daysan ilk kodu kullan, gecikmesi en düşüktür. Dışarıdaysan Cloudflare kodunu kullan.
+1. [Son sürümden](https://github.com/jeaxwdd/DeskTab/releases/latest) **DeskTab-Setup.exe** dosyasını indirip çalıştır. Masaüstüne ve Başlat menüsüne DeskTab kısayolunu ekler.
+2. DeskTab'ı aç ve QR kodu telefonunun kamerasıyla okut. Aynı Wi-Fi'daysan **Aynı Wi-Fi** sekmesini kullan, gecikmesi en düşüktür. Dışarıdaysan **Her yerden** sekmesine geç; Cloudflare bağlantısının açılması birkaç dakika sürebilir.
 
-**Exe için:** kurulumdan sonra `app\tools\build_exe.bat` dosyasını çalıştır, ardından `app\dist\DeskTab\DeskTab.exe` dosyasını aç.
+Kurulum dosyası imzalı olmadığı için SmartScreen uyarabilir: **Ek bilgi → Yine de çalıştır**.
 
-**Dil:** web sayfasında **Settings → Language** bölümünden Türkçe'yi seç. Konsol için `config.json` içinde `"language": "tr"` yaz.
+**Kaynak koddan:** projeyi **Code → Download ZIP** ile indir, klasöre çıkar ve `setup.bat` dosyasını çalıştır.
+
+**Dil:** web sayfasında **Settings → Language** bölümünden Türkçe'yi seç. DeskTab penceresinde sağ üstteki **Türkçe** düğmesine bas.
 
 **Güvenlik:** giriş yapan herkes bilgisayarını kontrol edebilir. QR kodu ve bağlantıyı kimseyle paylaşma.
 

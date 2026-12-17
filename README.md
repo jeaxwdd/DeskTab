@@ -15,7 +15,7 @@
 
 </div>
 
-Start DeskTab on your PC, scan the QR code, and your desktop opens in the phone's browser. On the same Wi-Fi it connects directly. Away from home it goes through a free Cloudflare Quick Tunnel, with no account and no port forwarding.
+Start DeskTab on your PC, scan the QR code, and your desktop opens in the phone's browser. On the same Wi-Fi it connects directly. Away from home it goes through a free Pinggy or Cloudflare link, with no account and no port forwarding.
 
 ## Features
 
@@ -52,7 +52,7 @@ You need Windows 10 or 11 (64-bit) on the PC, and a modern browser on the other 
 1. Download **DeskTab-Setup.exe** from the [latest release](https://github.com/jeaxwdd/DeskTab/releases/latest) and run it. It needs no administrator rights, and it adds DeskTab to your desktop and Start menu.
 2. Open DeskTab and scan the QR code with your phone camera:
    - **Same Wi-Fi** has the lowest latency. Allow DeskTab on private networks if Windows Firewall asks.
-   - **From anywhere** uses a Cloudflare link. A new link can take a few minutes to open; the window tells you when it is ready.
+   - **From anywhere** works on mobile data and other networks. Tap **Enter site** on the first page. See [Internet links](#internet-links).
 
 The installer is not code-signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway**, or run DeskTab from source.
 
@@ -72,6 +72,21 @@ You can also open the address by hand and enter the PIN shown in the window.
 After setup, run `app\tools\build_exe.bat`, then open `app\dist\DeskTab\DeskTab.exe`. Keep the whole `DeskTab` folder together. The PC that runs it does not need Python.
 
 `app\tools\installer.iss` turns that folder into `DeskTab-Setup.exe` with [Inno Setup](https://jrsoftware.org/isinfo.php). Pushing a `v*` tag does both on GitHub Actions and publishes a release.
+
+## Internet links
+
+DeskTab uses two free services, so a link is ready at once and also lasts. Neither needs an account.
+
+| | Pinggy | Cloudflare |
+| :--- | :--- | :--- |
+| Ready | Within seconds | After one to more than ten minutes |
+| Lasts | 60 minutes, then a new QR code | Until you close DeskTab |
+| First page | Tap **Enter site** once | None |
+| Address | Contains the PC's public IP | Random words |
+
+DeskTab shows the Pinggy link first and switches the QR code when Cloudflare is ready. A phone that is already connected stays connected. **How it works** in the window explains the same.
+
+To use only Cloudflare, set `enable_pinggy` to `false`. Pinggy uses the OpenSSH client that comes with Windows; without it, DeskTab uses only Cloudflare.
 
 ## Controls
 
@@ -114,7 +129,8 @@ DeskTab creates `config.json` on first start, next to `server.py` or `DeskTab.ex
 | `default_scale` | `1.0` | Resolution, 0.4–1.0 |
 | `language` | `"en"` | Language of the DeskTab window, `"en"` or `"tr"`; the web page has its own setting |
 | `keep_awake` | `true` | Keeps the PC from sleeping |
-| `enable_cloudflare` | `true` | `false` limits DeskTab to your local network; the window has a button for it |
+| `enable_cloudflare` | `true` | `false` turns off internet access, Pinggy included; the window has a button for it |
+| `enable_pinggy` | `true` | `false` uses only Cloudflare for internet links |
 
 ## Security
 
@@ -123,12 +139,14 @@ DeskTab creates `config.json` on first start, next to `server.py` or `DeskTab.ex
 - Do not share the QR code or its link. They sign in without the PIN.
 - Five wrong PINs lock PIN sign-in for one minute.
 - Access tokens expire when DeskTab closes.
-- The tunnel uses HTTPS, but Cloudflare relays the traffic, so it is not end-to-end encrypted.
+- Internet links use HTTPS, but Pinggy or Cloudflare relays your screen and input, so they are not end-to-end encrypted.
+- A Pinggy address contains your PC's public IP.
 - The local address uses plain HTTP. Use it only on networks you trust.
 
 ## Troubleshooting
 
-- **The internet link says the page is not found:** Cloudflare sometimes opens new links late ([cloudflared #1835](https://github.com/cloudflare/cloudflared/issues/1835)). The window shows a notice until the link works. After about ten minutes, turn internet access off and on to get a new one.
+- **The internet link says the page is not found:** Cloudflare can open new links late ([cloudflared #1835](https://github.com/cloudflare/cloudflared/issues/1835)). Wait until the notice under the QR code goes away.
+- **The internet link stopped after an hour:** it was a Pinggy link. Scan the QR code in the window again.
 - **The tunnel does not start:** check that your antivirus or firewall allows `cloudflared.exe`. The local address works without it.
 - **The phone cannot open the local address:** put both devices on the same network and allow DeskTab through Windows Firewall.
 - **The picture freezes on a UAC prompt or the lock screen:** Windows does not let normal apps capture those screens.
@@ -145,7 +163,7 @@ app/
   start.bat                    Starts DeskTab from source
   core/screen_capturer.py      Capture, encoding, flow control
   core/input_controller.py     Mouse and keyboard (Win32)
-  core/tunnel_manager.py       Cloudflare tunnel
+  core/tunnel_manager.py       Pinggy and Cloudflare links
   tools/build_exe.bat          Builds DeskTab.exe
   tools/installer.iss          Builds DeskTab-Setup.exe
   tools/test_stream.py         Self-check
@@ -165,7 +183,7 @@ Issues and pull requests are welcome. Before you open a pull request, run the se
 DeskTab, Windows bilgisayarını telefon, tablet veya başka bir bilgisayarın tarayıcısından kullanmanı sağlar. Karşı cihaza bir şey kurman gerekmez.
 
 1. [Son sürümden](https://github.com/jeaxwdd/DeskTab/releases/latest) **DeskTab-Setup.exe** dosyasını indirip çalıştır. Masaüstüne ve Başlat menüsüne DeskTab kısayolunu ekler.
-2. DeskTab'ı aç ve QR kodu telefonunun kamerasıyla okut. Aynı Wi-Fi'daysan **Aynı Wi-Fi** sekmesini kullan, gecikmesi en düşüktür. Dışarıdaysan **Her yerden** sekmesine geç; Cloudflare bağlantısının açılması birkaç dakika sürebilir.
+2. DeskTab'ı aç ve QR kodu telefonunun kamerasıyla okut. Aynı Wi-Fi'daysan **Aynı Wi-Fi** sekmesini kullan, gecikmesi en düşüktür. Dışarıdaysan **Her yerden** sekmesine geç, kodu okut ve ilk sayfada **Enter site**'a dokun. Bu geçici Pinggy bağlantısı 60 dakikada kapanır ve adresinde bilgisayarının IP'si görünür. Cloudflare bağlantısı açılınca QR kod ona döner.
 
 Kurulum dosyası imzalı olmadığı için SmartScreen uyarabilir: **Ek bilgi → Yine de çalıştır**.
 

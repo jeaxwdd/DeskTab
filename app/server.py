@@ -88,7 +88,9 @@ class DeskTabServer:
             print(f"[!] Invalid configured port {configured_port}; falling back to 8000.")
             configured_port = 8000
         self.port = find_free_port(configured_port)
-        self.tunnel = TunnelManager(self.port, os.path.join(DATA_DIR, "bin"), self._on_tunnel_ready)
+        self.tunnel = TunnelManager(
+            self.port, os.path.join(DATA_DIR, "bin"), self._on_tunnel_ready, self.config.get("enable_pinggy", True)
+        )
         self.active_websockets = set()
         self.clients = []
         self.loop = None
@@ -100,8 +102,8 @@ class DeskTabServer:
         return f"http://{get_local_ip()}:{self.port}"  # follows a network change
 
     @property
-    def cloudflare_url(self):
-        return self.tunnel.url  # set as soon as Cloudflare assigns it, before it is reachable
+    def cloudflare_url(self):  # the page's name for the internet link, whoever provides it
+        return self.tunnel.link()[0]
 
     def sign_in_link(self, url):
         return f"{url}?token={self.admin_token}"
@@ -128,6 +130,7 @@ class DeskTabServer:
             "language": "en",
             "keep_awake": True,
             "enable_cloudflare": True,
+            "enable_pinggy": True,
         }
         if os.path.isfile(self.config_path):
             try:

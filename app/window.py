@@ -39,7 +39,26 @@ TEXTS = {
         "downloading_b": "{}% done. This happens only once.",
         "starting_t": "Connecting to Cloudflare",
         "starting_b": "This takes a few seconds.",
-        "opening": "Cloudflare is still opening this link. If the page is not found, try again in a few minutes.",
+        "scan_pinggy": "Scan, then tap “Enter site” on your phone",
+        "opening": "Not open yet. Wait until this notice goes away; it can take several minutes. The address may change.",
+        "via_pinggy": "Temporary link by Pinggy. It closes after 60 minutes, and the address shows this PC's IP. The QR code changes if Cloudflare opens a longer-lasting link.",
+        "via_cloudflare": "Link by Cloudflare. It works until you close DeskTab or turn off internet access.",
+        "how": "How it works",
+        "how_text": """SAME WI-FI
+Your phone connects directly to this PC. Nothing goes through the internet. This is the fastest way.
+
+FROM ANYWHERE
+DeskTab creates an internet link. You do not need an account or another app.
+
+• Pinggy is ready within seconds. Tap “Enter site” on its first page. The link closes after 60 minutes; then scan the new QR code. Its address contains this PC's public IP.
+
+• Cloudflare can take from one minute to more than ten to open a link. DeskTab then shows it instead of Pinggy. A phone that is already connected stays connected. The link works until you close DeskTab.
+
+PRIVACY
+Your screen and everything you type pass through Pinggy or Cloudflare. These links are not end-to-end encrypted. To use only Cloudflare, set "enable_pinggy" to false in config.json and restart DeskTab.
+
+SAFETY
+Anyone with the QR code or the sign-in link can control this PC. Do not share them. Five wrong PINs lock PIN sign-in for one minute. Turn off internet access when you do not need it. Closing DeskTab disconnects everyone.""",
         "download_t": "Cloudflare Tunnel could not be downloaded",
         "download_b": "Check your internet connection, then try again.",
         "cloudflare_t": "Cloudflare did not give us a link",
@@ -73,7 +92,26 @@ TEXTS = {
         "downloading_b": "%{} tamamlandı. Bu yalnızca bir kez yapılır.",
         "starting_t": "Cloudflare'a bağlanılıyor",
         "starting_b": "Birkaç saniye sürer.",
-        "opening": "Cloudflare bu bağlantıyı hâlâ açıyor. Sayfa bulunamazsa birkaç dakika sonra tekrar dene.",
+        "scan_pinggy": "Okut, sonra telefonda “Enter site”a dokun",
+        "opening": "Henüz açılmadı. Bu yazı kaybolana kadar bekle, birkaç dakika sürebilir. Adres değişebilir.",
+        "via_pinggy": "Geçici Pinggy bağlantısı. 60 dakikada kapanır ve adreste bu bilgisayarın IP'si görünür. Cloudflare daha uzun süreli bağlantıyı açarsa QR kod değişir.",
+        "via_cloudflare": "Cloudflare bağlantısı. DeskTab'ı veya internet erişimini kapatana kadar çalışır.",
+        "how": "Nasıl çalışır?",
+        "how_text": """AYNI WI-FI
+Telefonun bu bilgisayara doğrudan bağlanır. Hiçbir şey internetten geçmez. En hızlı yol budur.
+
+HER YERDEN
+DeskTab bir internet bağlantısı oluşturur. Hesap açman veya başka uygulama kurman gerekmez.
+
+• Pinggy saniyeler içinde hazır olur. İlk sayfada “Enter site”a dokun. Bağlantı 60 dakikada kapanır; o zaman yeni QR kodu okut. Adresinde bu bilgisayarın genel IP'si bulunur.
+
+• Cloudflare'ın bağlantıyı açması bir dakikadan on dakikadan fazlasına kadar sürebilir. Açılınca DeskTab, Pinggy yerine onu gösterir. Bağlı olan telefonun bağlantısı kesilmez. Bağlantı, DeskTab'ı kapatana kadar çalışır.
+
+GİZLİLİK
+Ekranın ve yazdığın her şey Pinggy veya Cloudflare üzerinden geçer. Bu bağlantılar uçtan uca şifreli değildir. Yalnızca Cloudflare kullanmak için config.json içinde "enable_pinggy" değerini false yapıp DeskTab'ı yeniden başlat.
+
+GÜVENLİK
+QR koda veya giriş bağlantısına sahip olan herkes bu bilgisayarı yönetebilir. Kimseyle paylaşma. Beş yanlış PIN, PIN girişini bir dakika kilitler. Gerekmediğinde internet erişimini kapat. DeskTab'ı kapatınca herkesin bağlantısı kesilir.""",
         "download_t": "Cloudflare Tunnel indirilemedi",
         "download_b": "İnternet bağlantını kontrol edip tekrar dene.",
         "cloudflare_t": "Cloudflare bağlantı vermedi",
@@ -160,6 +198,9 @@ class Window:
         self.lang = self.button(top, self.switch_language, 9)
         self.paint(self.lang, CHROME, MUTED, RAISED)
         self.lang.pack(side="right")
+        self.how = self.button(top, self.show_how, 9)
+        self.paint(self.how, CHROME, ACCENT, RAISED)
+        self.how.pack(side="right")
 
         tabs = tk.Frame(body, bg=RAISED)
         tabs.pack(fill="x", pady=(px(18), px(12)))
@@ -190,6 +231,8 @@ class Window:
         self.pin.pack(fill="x")
         self.pin_help = self.label(body, 10, MUTED, wrap=384)
         self.pin_help.pack(fill="x")
+        self.via = self.label(body, 10, wrap=384)
+        self.via.pack(fill="x", pady=(px(14), 0))
         self.keep = self.label(body, 10, MUTED, wrap=384)
         self.keep.pack(side="bottom", fill="x")
 
@@ -204,6 +247,9 @@ class Window:
         self.server.save_config()
         self.draw()
 
+    def show_how(self):
+        messagebox.showinfo("DeskTab", TEXTS[self.language()]["how_text"], parent=self.root)
+
     def restart_tunnel(self):
         self.server.set_internet_access(True)
         self.draw()
@@ -213,7 +259,7 @@ class Window:
         self.draw()
 
     def copy_link(self):
-        if url := self.url():
+        if url := self.link()[0]:
             self.root.clipboard_clear()
             self.root.clipboard_append(self.server.sign_in_link(url))
             self.copied = True
@@ -228,13 +274,15 @@ class Window:
         self.root.destroy()
 
     # ---------- drawing ----------
-    def url(self):
-        return self.server.local_url if self.tab == "wifi" else self.server.cloudflare_url
+    def language(self):
+        return "tr" if self.server.config.get("language") == "tr" else "en"
+
+    def link(self):
+        return (self.server.local_url, "wifi") if self.tab == "wifi" else self.server.tunnel.link()
 
     def refresh(self):
         if self.server.fatal:
-            t = TEXTS["tr" if self.server.config.get("language") == "tr" else "en"]
-            messagebox.showerror("DeskTab", t["fatal"].format(self.server.fatal))
+            messagebox.showerror("DeskTab", TEXTS[self.language()]["fatal"].format(self.server.fatal))
             self.root.destroy()
             return
         self.draw()
@@ -242,9 +290,10 @@ class Window:
 
     def draw(self):
         tunnel, config = self.server.tunnel, self.server.config
-        lang = "tr" if config.get("language") == "tr" else "en"
-        url, state, count = self.url(), tunnel.state, self.server.connected_count()
-        snapshot = (lang, self.tab, url, state, tunnel.error, tunnel.progress, count, self.copied)
+        lang = self.language()
+        url, kind = self.link()
+        state, count = tunnel.state, self.server.connected_count()
+        snapshot = (lang, self.tab, url, kind, state, tunnel.error, tunnel.progress, count, self.copied)
         if snapshot == self.drawn:
             return
         self.drawn = snapshot
@@ -254,6 +303,7 @@ class Window:
         self.dot.create_oval(1, 1, px(11), px(11), fill=GOOD if count else ACCENT, outline="")
         self.status["text"] = t["ready"] if not count else t["one"] if count == 1 else t["many"].format(count)
         self.lang["text"] = t["other_lang"]
+        self.how["text"] = t["how"]
         for name, b in self.tabs.items():
             b["text"] = t[name]
             self.paint(b, *((ACCENT, ON_ACCENT, ACCENT) if name == self.tab else (RAISED, TEXT, PRESSED)))
@@ -270,14 +320,15 @@ class Window:
         self.pin_label["text"] = t["pin"]
         self.pin["text"] = str(config["pin"])
         self.pin_help.configure(text=t["pin_weak" if weak else "pin_help"], fg=WARN if weak else MUTED)
+        self.via["text"] = t.get("via_" + kind, "") if url else ""
         self.keep["text"] = t["keep"]
 
         for widget in (self.qr, self.scan, self.notice, self.action):
             widget.place_forget() if widget is not self.action else widget.pack_forget()
         if url:
             self.draw_qr(self.server.sign_in_link(url))
-            opening = self.tab == "net" and state == "publishing"
-            self.scan.configure(text=t["opening" if opening else "scan"], justify="center",
+            opening = kind == "opening"
+            self.scan.configure(text=t[{"opening": "opening", "pinggy": "scan_pinggy"}.get(kind, "scan")], justify="center",
                                 font=("Segoe UI", 10) if opening else ("Segoe UI Semibold", 12))
             self.qr.place(relx=0.5, rely=0.46, anchor="center")
             self.scan.place(relx=0.5, rely=0.88, anchor="center")

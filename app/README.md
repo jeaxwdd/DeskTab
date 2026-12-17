@@ -1,8 +1,8 @@
 # DeskTab - Turn Your PC into a Mobile Tablet 📱💻
 **Created by jeaxwdd**
 
-> Control your Windows PC screen like a native tablet directly from your phone browser via free and unlimited Cloudflare Quick Tunnels.
-> Bilgisayar ekranınızı telefonunuzdan adeta bir tablet gibi ücretsiz ve sınırsız Cloudflare tüneliyle kontrol edin.
+> Control your Windows PC screen like a native tablet directly from your phone browser on your Wi-Fi or over a free internet link.
+> Bilgisayar ekranınızı telefonunuzdan adeta bir tablet gibi Wi-Fi veya ücretsiz internet bağlantısıyla kontrol edin.
 
 ---
 
@@ -49,7 +49,7 @@ Aynı Wi-Fi'daysanız **Aynı Wi-Fi** sekmesini kullanın: en düşük gecikme o
 - **Full HD up to 120 FPS:** GPU capture (DXGI) with GDI fallback. Quality and resolution drop automatically on a slow link and recover afterwards; still images are sent sharp. Actual FPS depends on the PC, monitor and network.
 - **Full screen:** Hides every bar; the tab on the right edge brings them back.
 - **Typing ("Yaz" / "Type"):** Use the phone keyboard, dictation, Turkish characters and emoji, sent at once or as you type.
-- **Free & Unlimited Cloudflare Tunnel:** Every run generates a fresh HTTPS tunnel URL (`*.trycloudflare.com`) and QR code in the DeskTab window. The link can take several minutes to open. No port forwarding, no signup needed.
+- **Free internet links, no account:** A Pinggy link works within seconds (60 minutes; its address contains the PC's public IP), then the QR code switches to a Cloudflare link (`*.trycloudflare.com`) when that opens. No port forwarding. See **How it works** in the DeskTab window.
 - **Bilingual (Türkçe 🇹🇷 & English 🇬🇧):** Switch between Turkish and English in one click.
 
 ---

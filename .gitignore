@@ -1,0 +1,27 @@
+# Virtual Environment & Python bytecode
+app/.venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Temporary downloads & builders
+app/bin/cloudflared.download
+build/
+dist/
+*.spec
+
+# Test files & temporary assets
+app/web/qa-*.png
+*.png.tmp
+*.log
+
+# Created on first start; holds this PC's PIN
+config.json
+config.json.invalid
+app/bin/
+
+# Local leftovers
+.vscode/
+/web/

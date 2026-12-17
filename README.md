@@ -1,255 +1,163 @@
 <div align="center">
 
-# 📱 DeskTab
-### Turn Your Windows PC Screen into a High-Performance Mobile Tablet
+# DeskTab
 
-Control your PC desktop directly from any smartphone or tablet browser with ultra-low latency, smooth 60 FPS streaming, and native touch controls — powered by free, zero-config Cloudflare Quick Tunnels.
+**Use your Windows PC from any phone, tablet or browser. Nothing to install on the other device.**
 
-[![Python Version](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
-[![Network](https://img.shields.io/badge/Network-Cloudflare%20Quick%20Tunnels-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
-[![WebSockets](https://img.shields.io/badge/WebSocket-Binary%20Protocol-010101?style=for-the-badge&logo=socketdotio&logoColor=white)](https://websockets.spec.whatwg.org/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](https://github.com/jeaxwdd/DeskTab/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 
-[Features](#-features) •
-[Quick Start](#-quick-start--installation) •
-[Touch & Zoom Controls](#-touch--zoom-controls) •
-[Technical Architecture](#%EF%B8%8F-technical-architecture) •
-[Configuration](#%EF%B8%8F-configuration-configjson) •
-[Troubleshooting](#-troubleshooting--faq) •
-[Directory Layout](#-directory-structure)
+[Quick start](#quick-start) · [Controls](#controls) · [Performance](#performance) · [Security](#security) · [Türkçe](#türkçe)
 
----
+<img src="docs/hero.png" alt="DeskTab showing a Windows desktop on a tablet and a phone" width="900">
 
 </div>
 
-## 📌 Overview
+Start DeskTab on your PC, scan the QR code, and your desktop opens in the phone's browser. On the same Wi-Fi it connects directly. Away from home it goes through a free Cloudflare Quick Tunnel, with no account and no port forwarding.
 
-**DeskTab** turns your smartphone, iPad, or Android tablet into a secondary graphics tablet and full PC remote controller. **No client app installation required** — it runs seamlessly inside Safari, Chrome, Edge, or Firefox.
+## Features
 
-Unlike traditional remote desktop tools that require static IPs, complex port forwarding, or account subscriptions, DeskTab leverages **Cloudflare Quick Tunnels** to automatically establish a private, high-speed, TLS-encrypted connection with an instant terminal QR code.
+- **1080p at 60 FPS**, or up to 120 FPS if your PC, monitor and network can keep up. The screen is captured on the GPU (DXGI).
+- **Stays responsive on slow links.** Old frames never queue up, and quality drops and recovers by itself.
+- **Touch or trackpad.** Tap directly on the desktop, or steer the cursor with your finger.
+- **A mouse on your screen.** Left button, right button, and a wheel you can drag.
+- **Full typing.** Phone keyboard, dictation and emoji, plus a PC key panel with Ctrl, Alt, Win and F keys.
+- **Fits every screen.** Separate layouts for phone portrait, phone landscape, tablet and PC.
+- **Multiple monitors**, pinch to zoom, full screen, Windows shortcuts, English and Turkish.
 
----
+## Screenshots
 
-## 🌟 Features
+| Phone | PC keys | Shortcuts |
+| :---: | :---: | :---: |
+| <img src="docs/phone.png" alt="Phone layout with on-screen mouse" width="250"> | <img src="docs/phone-keys.png" alt="PC key panel" width="250"> | <img src="docs/phone-shortcuts.png" alt="Shortcuts sheet" width="250"> |
 
-| Feature | Description |
-| :--- | :--- |
-| ⚡ **1080p @ 60 FPS Streaming** | Powered by high-speed MSS screen grab and OpenCV SIMD-accelerated JPEG encoding on a non-blocking background pipeline. |
-| 🌐 **Zero Port Forwarding** | No router configuration required. Every launch spins up a secure HTTPS/WSS Cloudflare Quick Tunnel and an auto-login QR code. |
-| 🔍 **Pinch-to-Zoom & Pan** | Smooth 2-finger pinch-to-zoom (1.0x to 4.0x) and canvas panning on mobile, or `Ctrl + Mouse Wheel` on desktop browsers. |
-| 📱 **Direct Tablet Touch Mode** | Tap anywhere to instantly click and drag. Features long-press (400ms) right-click, 2-finger right-click, and quick action docks. |
-| 🖱️ **Virtual Trackpad Mode** | Switch to touchpad mode for relative mouse navigation with precision cursor acceleration and 2-finger vertical scrolling. |
-| ⌨️ **Mobile Keyboard & Dictation** | Send text using your phone's native keyboard, emoji picker, and voice dictation with dedicated Enter, Backspace, and Clear buttons. |
-| 🖥️ **Multi-Monitor Switching** | Hot-switch between connected monitors on the fly or mirror all displays in combined panoramic mode. |
-| 🔒 **PIN & Token Authentication** | Protect access with a 4-digit PIN. Scanning the terminal QR code securely logs your mobile browser in automatically. |
-| 🔋 **Keep-Awake Integration** | Windows execution state management prevents PC sleep or display lockouts while active streaming sessions are running. |
-| 📱 **Mobile PWA Ready** | Add DeskTab to your phone's Home Screen for a distraction-free, fullscreen app experience. |
+**Phone, landscape.** The controls move to the sides, so the picture keeps the full height.
 
----
+<img src="docs/landscape.png" alt="Phone landscape layout" width="820">
 
-## 🔍 Touch & Zoom Controls
+**PC browser.** Your own mouse and keyboard control the remote PC.
 
-DeskTab is designed from the ground up for natural mobile gestures alongside full desktop mouse compatibility:
+<img src="docs/pc.png" alt="PC browser layout" width="820">
 
-```text
-📱 MOBILE TOUCH GESTURES:
-├─ Single Finger Tap      ──► Left Click (or currently active dock button)
-├─ Long Press (400ms)     ──► Right Click with haptic feedback
-├─ Two-Finger Tap         ──► Instant Right Click
-├─ Two-Finger Scroll      ──► Vertical Page Scroll (Up / Down)
-├─ Two-Finger Pinch       ──► Smooth Zoom (1.0x – 4.0x)
-├─ Two-Finger Drag (Zoom) ──► Canvas Pan / Navigate zoomed area
-└─ Floating Zoom Badge    ──► Click to instantly reset zoom to 100%
+## Quick start
 
-💻 PC & LAPTOP CONTROLS:
-├─ Ctrl + Mouse Wheel     ──► Zoom in / out focused on mouse cursor
-├─ Shift + Mouse Wheel    ──► Horizontal Pan when zoomed in
-├─ Left Click & Drag      ──► Standard PC mouse dragging
-└─ On-Screen Controls     ──► Floating [+] / [-] / [100%] buttons
-```
+You need Windows 10 or 11 (64-bit) on the PC, and a modern browser on the other device.
 
----
+1. Download the project with **Code → Download ZIP** and extract it, or clone it:
+   ```bash
+   git clone https://github.com/jeaxwdd/DeskTab.git
+   ```
+2. Run `setup.bat`. It installs Python if needed, the required packages, and a desktop shortcut.
+3. Open DeskTab from the shortcut and scan a QR code:
+   - **Same Wi-Fi:** use the first code. It has the lowest latency.
+   - **Anywhere else:** use the Cloudflare code that appears a few seconds later.
 
-## ⚡ Quick Start & Installation
+You can also open the address by hand and enter the PIN shown in the DeskTab window.
 
-### System Requirements
-- **Host PC:** Windows 10 or Windows 11 (64-bit)
-- **Network:** Local Wi-Fi or Internet access
-- **Client Device:** iOS Safari, Android Chrome, or any modern web browser
+### Build DeskTab.exe
 
-### 1️⃣ Clone or Download
-Clone this repository or extract the ZIP release to a permanent directory:
-```bash
-git clone https://github.com/jeaxwdd/DeskTab.git
-cd DeskTab
-```
+After setup, run `app\tools\build_exe.bat`, then open `app\dist\DeskTab\DeskTab.exe`. Keep the whole `DeskTab` folder together. The PC that runs it does not need Python.
 
-### 2️⃣ One-Click Setup (`setup.bat`)
-Double-click **`setup.bat`** in the project root:
-- Detects or automatically installs Python 3.12 via Windows `winget`.
-- Creates an isolated Python virtual environment (`.venv`).
-- Installs SIMD requirements (`aiohttp`, `mss`, `opencv`, `Pillow`, `qrcode`, `numpy`).
-- Verifies screen capturer hardware support.
-- Generates a custom-icon **"DeskTab"** shortcut directly on your Windows Desktop.
+## Controls
 
-### 3️⃣ Launch & Connect
-1. Double-click the **DeskTab** shortcut on your Desktop (or run `start.bat`).
-2. A unique Cloudflare Tunnel link and **ASCII QR Code** will appear in the command window.
-3. Scan the QR code using your phone's camera app.
-4. Your PC screen will instantly appear on your mobile device!
-
----
-
-## 🛠️ Technical Architecture
-
-```text
-             [ Windows PC Host ]
-                      │
-       ┌──────────────┼──────────────┐
-       ▼              ▼              ▼
-[ MSS Screen Capture ] [ OpenCV SIMD Engine ] [ Win32 ctypes SendInput ]
-  (1080p Desktop Grab)   (SIMD Turbo JPEG)     (Sub-millisecond Input)
-       │              │              │
-       └──────────────┬──────────────┘
-                      │
-         [ aiohttp Async Server ]
-                      │
-         ┌────────────┴────────────┐
-         ▼                         ▼
-  [ Local Network ]       [ Cloudflare Tunnel ]
-(http://192.168.x.x:8000) (https://*.trycloudflare.com)
-         │                         │
-         └────────────┬────────────┘
-                      ▼
-        [ Mobile Browser Client (HTML5) ]
-         • GPU Canvas Renderer (ImageBitmap)
-         • Resilient Binary WebSocket Protocol
-         • Pinch-to-Zoom & Coordinate Remapping
-         • Real-Time FPS, Resolution & Ping Stats
-```
-
----
-
-## ⚙️ Configuration (`config.json`)
-
-The server configuration can be customized via `config.json`:
-
-```json
-{
-  "port": 8000,
-  "pin": "1234",
-  "require_pin": true,
-  "default_quality": 35,
-  "default_fps": 60,
-  "default_scale": 1.0,
-  "language": "en",
-  "keep_awake": true,
-  "enable_cloudflare": true
-}
-```
-
-| Setting | Default | Description |
+| Gesture | Touch mode | Trackpad mode |
 | :--- | :--- | :--- |
-| `port` | `8000` | Local HTTP & WebSocket listening port. |
-| `pin` | `"1234"` | 4-digit security PIN for client authentication. |
-| `require_pin` | `true` | When `false`, clients connect without authentication prompts. |
-| `default_quality` | `35` | JPEG quality level (`20`–`95`). `35` delivers low latency and minimal bandwidth. |
-| `default_fps` | `60` | Target frame rate (`10`–`60`). |
-| `default_scale` | `1.0` | Stream resolution scaling factor (`1.0` for full 1080p). |
-| `language` | `"en"` | Initial web interface language (`"en"` or `"tr"`). |
-| `keep_awake` | `true` | Prevents Windows from going into sleep mode while streaming. |
-| `enable_cloudflare`| `true` | Creates a public HTTPS tunnel. Set to `false` for local-network-only streaming. |
+| Tap | Click where you touch | Click at the cursor |
+| Drag one finger | Drag with the left button | Move the cursor |
+| Long press | Right click | – |
+| Tap with two fingers | Right click | Right click |
+| Drag two fingers | Scroll, or pan when zoomed in | Same |
+| Pinch | Zoom up to 5× | Same |
+| Left / Right buttons | Choose what a tap does | Real buttons: hold and move to drag |
+| Wheel | Drag to scroll, tap for middle click | Same |
 
----
+In a PC browser, use `Ctrl` + mouse wheel to zoom.
 
-## 🔧 Troubleshooting & FAQ
+## Performance
 
-<details>
-<summary><b>1. The setup window closes immediately</b></summary>
-Ensure the files were extracted from the ZIP archive with Windows CRLF line endings preserved. Do not run <code>setup.bat</code> directly from inside the ZIP file without extracting.
-</details>
+Measured at 1080p on one PC (Radeon RX 6700 XT), with a moving window on screen:
 
-<details>
-<summary><b>2. Cloudflare tunnel fails to initialize</b></summary>
-Check that your antivirus or Windows Firewall is not blocking outbound connections from <code>cloudflared.exe</code>. If you are on the same Wi-Fi network, you can always connect directly to the Local IP address shown in the terminal (e.g., <code>http://192.168.1.50:8000</code>).
-</details>
+| | Previous version | Now |
+| :--- | ---: | ---: |
+| Frame rate | 37–39 FPS | **60 FPS** |
+| Screen to client, simulated 15 Mbit/s link | 1974 ms | **75 ms** |
+| Screen to client, same PC | 34 ms | 32–34 ms |
 
-<details>
-<summary><b>3. Experiencing frame drops or input lag</b></summary>
-Open the in-app Settings menu on your phone:
-- Change the stream preset to <b>Balanced</b> (720p @ 30 FPS).
-- Lower the <b>Image Quality</b> to <code>35%</code> or <code>45%</code> to minimize bandwidth requirements.
-- Ensure your PC's GPU/CPU is not under heavy load from background applications.
-</details>
+Your results depend on the PC, monitor and network. On mobile data, choose **Settings → Stream profile → Balanced**.
 
-<details>
-<summary><b>4. How do I right-click on my phone?</b></summary>
-You have 3 options:
-1. <b>Long-Press:</b> Hold your finger on the screen for 400ms.
-2. <b>Two-Finger Tap:</b> Tap with two fingers simultaneously.
-3. <b>Dock Switcher:</b> Tap the <b>Right Click</b> button in the bottom dock to make all subsequent single-finger taps act as right clicks.
-</details>
+## Configuration
 
----
+DeskTab creates `config.json` on first start, next to `server.py` or `DeskTab.exe`. Restart it after a change.
 
-## 📂 Directory Structure
+| Setting | Default | Meaning |
+| :--- | :--- | :--- |
+| `port` | `8000` | Local port; the next free one is used if it is taken |
+| `pin` | random, 6 digits | PIN for signing in |
+| `require_pin` | `true` | Keep this on while the tunnel is enabled |
+| `default_quality` | `35` | JPEG quality during motion, 20–95 |
+| `default_fps` | `60` | 10–120 |
+| `default_scale` | `1.0` | Resolution, 0.4–1.0 |
+| `language` | `"en"` | Console language, `"en"` or `"tr"`; the web page has its own setting |
+| `keep_awake` | `true` | Keeps the PC from sleeping |
+| `enable_cloudflare` | `true` | `false` limits DeskTab to your local network |
+
+## Security
+
+**Anyone who signs in controls your PC.**
+
+- Do not share the QR code or its link. They sign in without the PIN.
+- Five wrong PINs lock PIN sign-in for one minute.
+- Access tokens expire when DeskTab closes.
+- The tunnel uses HTTPS, but Cloudflare relays the traffic, so it is not end-to-end encrypted.
+- The local address uses plain HTTP. Use it only on networks you trust.
+
+## Troubleshooting
+
+- **The tunnel does not start:** check that your antivirus or firewall allows `cloudflared.exe`. The local address works without it.
+- **The phone cannot open the local address:** put both devices on the same network and allow DeskTab through Windows Firewall.
+- **The picture freezes on a UAC prompt or the lock screen:** Windows does not let normal apps capture those screens.
+- **Paste does nothing on the local address:** browsers only allow clipboard access over HTTPS. Use the tunnel link, or paste into the text field by hand.
+
+## Project layout
 
 ```text
-DeskTab/
-├── 🚀 setup.bat                # Automated installer and dependency manager
-├── 📜 START_HERE.txt           # Quick-reference documentation
-├── ⚙️ config.json              # Host streaming preferences and port settings
-│
-├── 📁 app/
-│   ├── 🚀 start.bat            # One-click direct host launcher
-│   ├── 🐍 server.py            # Async Web server & binary WebSocket host
-│   ├── 🎨 icon.ico             # Application and shortcut icon
-│   │
-│   ├── 📁 core/                # Core engine modules
-│   │   ├── screen_capturer.py  # MSS + OpenCV accelerated screen capture
-│   │   ├── input_controller.py # Windows ctypes SendInput handler
-│   │   └── tunnel_manager.py   # Cloudflare tunnel & QR code generator
-│   │
-│   ├── 📁 tools/               # Validation & utility scripts
-│   │   ├── create_shortcut.ps1 # Desktop shortcut creator with custom icon
-│   │   ├── setup_check.py      # Automated system diagnostics script
-│   │   └── requirements.txt    # Python package dependencies
-│   │
-│   └── 📁 web/                 # Web client assets
-│       ├── index.html          # Responsive canvas application
-│       ├── manifest.json       # PWA / Add-to-Home-Screen manifest
-│       ├── css/style.css       # Glassmorphism mobile UI layout
-│       └── js/                 # Touch, zoom, keyboard, and stream engines
+setup.bat                      Installer
+app/
+  server.py                    Web server, sign-in, stream loop
+  start.bat                    Starts DeskTab from source
+  core/screen_capturer.py      Capture, encoding, flow control
+  core/input_controller.py     Mouse and keyboard (Win32)
+  core/tunnel_manager.py       Cloudflare tunnel and QR codes
+  tools/build_exe.bat          Builds DeskTab.exe
+  tools/test_stream.py         Self-check
+  web/                         Web app: plain HTML, CSS and JavaScript
 ```
 
----
+## Contributing
 
-## 🛡️ Security & Privacy
+Issues and pull requests are welcome. Before you open a pull request, run the self-check from the `app` folder:
 
-- **End-to-End Encryption:** Traffic routed over Cloudflare is protected with modern TLS/SSL (`https://` and `wss://`).
-- **Token Protection:** The server enforces token and PIN authentication before handling any input commands.
-- **Self-Hosted & Private:** Video frames are streamed directly from your PC to your client browser. No video data or keystrokes are ever logged or stored on external servers.
+```bash
+.venv\Scripts\python tools\test_stream.py
+```
 
----
+## Türkçe
 
-## 🤝 Contributing
+DeskTab, Windows bilgisayarını telefon, tablet veya başka bir bilgisayarın tarayıcısından kullanmanı sağlar. Karşı cihaza bir şey kurman gerekmez.
 
-Contributions are welcome! If you would like to report bugs, suggest features, or submit pull requests:
-1. Fork this repository.
-2. Create a feature branch (`git checkout -b feature/MyFeature`).
-3. Commit your changes (`git commit -m 'feat: Add MyFeature'`).
-4. Push to the branch (`git push origin feature/MyFeature`).
-5. Open a **Pull Request**.
+1. Projeyi **Code → Download ZIP** ile indirip klasöre çıkar.
+2. `setup.bat` dosyasını çalıştır. Gerekenleri kurar ve masaüstüne kısayol ekler.
+3. DeskTab'ı aç ve QR kodu okut. Aynı Wi-Fi'daysan ilk kodu kullan, gecikmesi en düşüktür. Dışarıdaysan Cloudflare kodunu kullan.
 
----
+**Exe için:** kurulumdan sonra `app\tools\build_exe.bat` dosyasını çalıştır, ardından `app\dist\DeskTab\DeskTab.exe` dosyasını aç.
 
-## 📄 License
+**Dil:** web sayfasında **Settings → Language** bölümünden Türkçe'yi seç. Konsol için `config.json` içinde `"language": "tr"` yaz.
 
-This project is licensed under the [MIT License](https://github.com/jeaxwdd/DeskTab/blob/main/LICENSE).
+**Güvenlik:** giriş yapan herkes bilgisayarını kontrol edebilir. QR kodu ve bağlantıyı kimseyle paylaşma.
 
-<div align="center">
+## License
 
-**Developed with ❤️ by [jeaxwdd](https://github.com/jeaxwdd)**
+[MIT](LICENSE) © jeaxwdd
 
-</div>
+The screenshots show the Wikipedia article [Cappadocia](https://en.wikipedia.org/wiki/Cappadocia), available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

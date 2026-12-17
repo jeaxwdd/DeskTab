@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#222b38">
+  <title data-i18n="appTitle">DeskTab - PC Tablet Remote</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230ea5e9'/><path d='M25 30h50a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5V35a5 5 0 0 1 5-5z' fill='none' stroke='white' stroke-width='6'/><circle cx='50' cy='78' r='4' fill='white'/></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/style.css?v=21">
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9 11V5.5a2 2 0 0 1 4 0V11m0-1.5a2 2 0 0 1 4 0V12m0-.5a2 2 0 0 1 3.5 1.3V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.6 15a1.9 1.9 0 0 1 3-2.3L9 15"/></symbol>
+    <symbol id="i-trackpad" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 14h20M12 14v6"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 15.5h8"/></symbol>
+    <symbol id="i-double" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="m5 9-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  </svg>
+
+  <div id="app">
+    <header class="bar">
+      <div class="status" role="status">
+        <span id="status-indicator" class="dot dot-connecting"></span>
+        <span id="status-text" data-i18n="connecting">Connecting...</span>
+      </div>
+      <div class="stats">
+        <span id="stat-fps">0 FPS</span>
+        <span id="stat-ping">0 ms</span>
+        <span id="stat-resolution" class="stat-res"></span>
+      </div>
+      <nav class="bar-actions">
+        <button id="btn-shortcuts" class="btn" type="button" data-i18n-title="shortcuts"><svg><use href="#i-bolt"/></svg><span data-i18n="shortcuts">Shortcuts</span></button>
+        <button id="btn-monitors" class="btn" type="button" data-i18n-title="monitors"><svg><use href="#i-monitor"/></svg><span data-i18n="monitors">Monitors</span></button>
+        <button id="btn-settings" class="btn" type="button" data-i18n-title="settings"><svg><use href="#i-sliders"/></svg><span data-i18n="settings">Settings</span></button>
+        <button id="btn-fullscreen" class="btn" type="button" data-i18n-title="fullscreen"><svg><use href="#i-full"/></svg><span data-i18n="fullscreen">Full screen</span></button>
+      </nav>
+    </header>
+
+    <main id="stage" class="stage fit-contain">
+      <div id="view" class="view">
+        <canvas id="screen-canvas"></canvas>
+        <svg id="remote-cursor" class="remote-cursor" viewBox="0 0 16 24" hidden><path d="M1 1v18l4.5-4 3 7 3-1.3-3-6.7H15z"/></svg>
+      </div>
+      <p id="stage-message" class="stage-message" data-i18n="waiting">Waiting for picture</p>
+      <button id="btn-zoom-reset" class="zoom-reset" type="button" data-i18n-title="zoomReset" hidden><span id="zoom-level-text">100%</span></button>
+    </main>
+
+    <button id="btn-show-bars" class="show-bars" type="button" data-i18n-title="showBars"><svg><use href="#i-bars"/></svg></button>
+
+    <footer class="deck">
+      <div class="tools">
+        <button id="btn-mode-toggle" class="tool" type="button"><svg><use id="mode-icon" href="#i-touch"/></svg><span id="mode-label" data-i18n="modeTouch">Touch</span></button>
+        <button id="btn-type-native" class="tool" type="button" data-i18n-title="typeNative"><svg><use href="#i-type"/></svg><span data-i18n="typeNative">Type</span></button>
+        <button id="btn-keyboard" class="tool" type="button" data-i18n-title="pcKeys"><svg><use href="#i-keys"/></svg><span data-i18n="pcKeys">Keys</span></button>
+        <button id="dock-btn-double" class="tool" type="button" data-i18n-title="doubleClick"><svg><use href="#i-double"/></svg><span data-i18n="doubleClick">Double click</span></button>
+        <button id="dock-btn-drag" class="tool" type="button" data-i18n-title="dragLock" aria-pressed="false"><svg><use href="#i-drag"/></svg><span data-i18n="dragLock">Drag</span></button>
+      </div>
+      <!-- Laid out like a real mouse: left, wheel, right -->
+      <div class="mouse">
+        <button id="dock-btn-left" class="mouse-btn" type="button" data-i18n="leftClick">Left click</button>
+        <button id="dock-wheel" class="wheel" type="button" data-i18n-title="wheel"><i></i></button>
+        <button id="dock-btn-right" class="mouse-btn" type="button" data-i18n="rightClick">Right click</button>
+      </div>
+    </footer>
+
+    <section id="panel-type" class="panel" hidden>
+      <div class="type-row">
+        <input id="native-input-field" class="field" type="text" data-i18n="typeNativePlaceholder" placeholder="" autocomplete="off" autocapitalize="off" enterkeyhint="send">
+        <button id="btn-send-native" class="btn btn-main" type="button" data-i18n="sendText">Send</button>
+        <button class="btn btn-icon" type="button" data-close-panel data-i18n-title="close"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="type-row type-extras">
+        <label class="check"><input type="checkbox" id="check-live-type"><span data-i18n="liveTyping">Send as I type</span></label>
+        <button id="btn-backspace-native" class="btn" type="button" data-i18n="backspace">Delete</button>
+        <button id="btn-enter-native" class="btn" type="button">Enter</button>
+        <button id="btn-paste-native" class="btn" type="button" data-i18n="paste">Paste</button>
+      </div>
+    </section>
+
+    <section id="panel-keys" class="panel" hidden>
+      <div id="vkeyboard-grid" class="keys"></div>
+    </section>
+  </div>
+
+  <dialog id="modal-pin" class="sheet sheet-pin">
+    <h2 data-i18n="pinTitle">Enter PIN</h2>
+    <p data-i18n="pinDesc">Enter the PIN shown in the DeskTab window on your PC.</p>
+    <form id="pin-form">
+      <input id="pin-input" class="field pin-field" type="password" inputmode="numeric" maxlength="32" aria-label="PIN" autocomplete="off" autofocus>
+      <p id="pin-error-msg" class="error" role="alert" hidden></p>
+      <button class="btn btn-main btn-wide" type="submit" data-i18n="pinSubmit">Connect</button>
+    </form>
+  </dialog>
+
+  <dialog id="modal-shortcuts" class="sheet">
+    <header><h2 data-i18n="systemShortcuts">Shortcuts</h2><button class="btn btn-icon" type="button" data-close data-i18n-title="close"><svg><use href="#i-close"/></svg></button></header>
+    <h3 data-i18n="groupWindows">Windows</h3>
+    <div class="choices">
+      <button class="choice" type="button" data-shortcut="show_desktop" data-i18n="shortcutDesktop"></button>
+      <button class="choice" type="button" data-shortcut="task_switcher" data-i18n="shortcutAltTab"></button>
+      <button class="choice" type="button" data-shortcut="task_manager" data-i18n="shortcutTaskMgr"></button>
+      <button class="choice" type="button" data-shortcut="file_explorer" data-i18n="shortcutExplorer"></button>
+      <button class="choice" type="button" data-shortcut="screenshot" data-i18n="shortcutScreenshot"></button>
+      <button class="choice" type="button" data-shortcut="run_dialog" data-i18n="shortcutRun"></button>
+      <button class="choice" type="button" data-shortcut="lock_pc" data-i18n="shortcutLock"></button>
+    </div>
+    <h3 data-i18n="groupEdit">Edit</h3>
+    <div class="choices">
+      <button class="choice" type="button" data-shortcut="copy" data-i18n="shortcutCopy"></button>
+      <button class="choice" type="button" data-shortcut="paste" data-i18n="shortcutPaste"></button>
+      <button class="choice" type="button" data-shortcut="undo" data-i18n="shortcutUndo"></button>
+      <button class="choice" type="button" data-shortcut="select_all" data-i18n="shortcutSelectAll"></button>
+    </div>
+    <h3 data-i18n="groupMedia">Sound and media</h3>
+    <div class="choices">
+      <button class="choice" type="button" data-shortcut="volume_down" data-stay data-i18n="shortcutVolDown"></button>
+      <button class="choice" type="button" data-shortcut="volume_up" data-stay data-i18n="shortcutVolUp"></button>
+      <button class="choice" type="button" data-shortcut="volume_mute" data-stay data-i18n="shortcutVolMute"></button>
+      <button class="choice" type="button" data-shortcut="media_play_pause" data-stay data-i18n="shortcutPlayPause"></button>
+    </div>
+  </dialog>
+
+  <dialog id="modal-monitors" class="sheet">
+    <header><h2 data-i18n="monitors">Monitors</h2><button class="btn btn-icon" type="button" data-close data-i18n-title="close"><svg><use href="#i-close"/></svg></button></header>
+    <div id="monitors-list" class="choices choices-single"></div>
+  </dialog>
+
+  <dialog id="modal-settings" class="sheet">
+    <header><h2 data-i18n="settings">Settings</h2><button class="btn btn-icon" type="button" data-close data-i18n-title="close"><svg><use href="#i-close"/></svg></button></header>
+    <label class="setting"><span data-i18n="streamPreset">Stream profile</span>
+      <select id="setting-stream-preset" class="field">
+        <option value="performance" data-i18n="presetPerformance"></option>
+        <option value="balanced" data-i18n="presetBalanced"></option>
+        <option value="custom" data-i18n="presetCustom"></option>
+      </select></label>
+    <label class="setting"><span data-i18n="scale">Resolution</span>
+      <select id="setting-scale" class="field">
+        <option value="1" data-i18n="res1080p"></option>
+        <option value="0.85" data-i18n="res900p"></option>
+        <option value="0.75" data-i18n="res720p"></option>
+        <option value="0.5" data-i18n="res540p"></option>
+      </select></label>
+    <label class="setting"><span data-i18n="fps">Frame rate</span>
+      <select id="setting-fps" class="field">
+        <option value="120" data-i18n="fpsMax"></option>
+        <option value="60" data-i18n="fps60"></option>
+        <option value="45" data-i18n="fps45"></option>
+        <option value="30" data-i18n="fps30"></option>
+      </select></label>
+    <label class="setting"><span data-i18n="quality">Motion quality</span>
+      <select id="setting-quality" class="field">
+        <option value="35" data-i18n="qualitySpeed"></option>
+        <option value="45" data-i18n="qualityLow"></option>
+        <option value="65" data-i18n="qualityMedium"></option>
+        <option value="82" data-i18n="qualityHigh"></option>
+        <option value="92" data-i18n="qualityUltra"></option>
+      </select></label>
+    <label class="setting"><span data-i18n="fitMode">Picture</span>
+      <select id="setting-fit" class="field">
+        <option value="contain" data-i18n="fitContain"></option>
+        <option value="cover" data-i18n="fitCover"></option>
+      </select></label>
+    <label class="setting"><span data-i18n="touchSensitivity">Trackpad speed</span>
+      <input id="setting-sensitivity" type="range" min="0.5" max="3" step="0.1"></label>
+    <label class="setting"><span data-i18n="language">Language</span>
+      <select id="setting-lang" class="field"><option value="en">English</option><option value="tr">Türkçe</option></select></label>
+    <h3 data-i18n="connectionStats">Addresses</h3>
+    <dl class="addresses">
+      <dt data-i18n="localNetwork">Local Network</dt><dd id="info-local-url"></dd>
+      <dt data-i18n="tunnel">Internet</dt><dd id="info-cf-url" data-i18n="tunnelOff"></dd>
+    </dl>
+    <p class="credit">DeskTab by jeaxwdd</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="/js/i18n.js?v=21"></script>
+  <script src="/js/touch.js?v=21"></script>
+  <script src="/js/keyboard.js?v=21"></script>
+  <script src="/js/app.js?v=21"></script>
+</body>
+</html>

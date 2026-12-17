@@ -1,0 +1,3 @@
+"""
+DeskTab - Core Package
+"""
